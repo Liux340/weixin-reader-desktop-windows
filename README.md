@@ -2,14 +2,14 @@
 
 <img src="title.svg" width="480">
 
-### 🚀 基于 Tauri v2 + Rust 的高性能微信读书桌面客户端
+### 🚀 基于 Tauri v2 + Rust 的高性能微信读书 Windows 桌面客户端
 
 <p>
-  <a href="https://github.com/dengcb/weixin-reader-desktop/releases"><img src="https://img.shields.io/badge/release-v0.9.0-orange?style=flat-square" alt="Release"></a>
+  <a href="https://github.com/Liux340/weixin-reader-desktop-windows/releases"><img src="https://img.shields.io/badge/release-v0.9.0--windows.1-orange?style=flat-square" alt="Release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="License"></a>
-  <img src="https://img.shields.io/github/downloads/dengcb/weixin-reader-desktop/total?style=flat-square&color=green" alt="Downloads">
+  <img src="https://img.shields.io/github/downloads/Liux340/weixin-reader-desktop-windows/total?style=flat-square&color=green" alt="Downloads">
   <img src="https://img.shields.io/badge/Tauri-v2-24C8D5?style=flat-square&logo=tauri&logoColor=white" alt="Tauri">
-  <img src="https://img.shields.io/badge/Platform-macOS-000000?style=flat-square&logo=apple&logoColor=white" alt="Platform">
+  <img src="https://img.shields.io/badge/Platform-Windows-0078D4?style=flat-square&logo=windows&logoColor=white" alt="Platform">
 </p>
 
 <p>
@@ -31,6 +31,8 @@
 本项目基于 dengcb/weixin-reader-desktop 修改和构建，原项目采用 MIT License。
 
 本项目是第三方微信读书桌面客户端，不是微信读书或腾讯官方产品，与腾讯、微信读书无官方关联。
+
+本仓库主要提供 Windows x64 构建版本；macOS 版本请参考原项目。
 
 ---
 
@@ -77,7 +79,7 @@ CPU 占用低
 ### 🖥️ 桌面体验
 
 ```
-✓ macOS 原生菜单栏            ✓ 窗口位置/大小记忆
+✓ Windows 原生桌面应用         ✓ 窗口位置/大小记忆
 ✓ 完整键盘快捷键               ✓ 恢复最后阅读页面
 ✓ 多显示器支持                 ✓ 一键移动窗口
 ```
@@ -158,52 +160,54 @@ CPU 占用低
 
 ### 📥 下载安装
 
-前往 [**Releases 页面**](https://github.com/dengcb/weixin-reader-desktop/releases/latest) 下载最新版本：
+前往 [**Releases 页面**](https://github.com/Liux340/weixin-reader-desktop-windows/releases/latest) 下载最新 Windows 版本：
 
 <table>
 <tr>
-<th width="40%">芯片类型</th>
+<th width="40%">版本</th>
 <th width="60%">下载文件</th>
 </tr>
 <tr>
-<td>🍎 Apple Silicon (M1/M2/M3/M4)</td>
-<td><code>weixin-reader_x.x.x_aarch64.dmg</code></td>
+<td>🪟 Windows x64 安装版（推荐）</td>
+<td><code>weixin-reader-0.9.0-x64-setup.exe</code></td>
 </tr>
 <tr>
-<td>💻 Intel</td>
-<td><code>weixin-reader_x.x.x_x64.dmg</code></td>
+<td>🧳 Windows x64 免安装版</td>
+<td><code>weixin-reader-0.9.0-x64-portable.exe</code></td>
 </tr>
 </table>
 
+> 当前构建未进行代码签名，首次运行时 Windows 可能提示“未知发布者”，请选择“更多信息”后继续运行。
+
 ### 🔨 从源码构建
 
-```bash
+```powershell
 # 1. 克隆仓库
-git clone https://github.com/dengcb/weixin-reader-desktop.git
-cd weixin-reader-desktop
+git clone https://github.com/Liux340/weixin-reader-desktop-windows.git
+cd weixin-reader-desktop-windows
 
 # 2. 安装依赖
 bun install
 
-# 3. 构建发布版本
-bun release:arm    # Apple Silicon
-bun release:intel  # Intel
+# 3. 构建前端资源
+bun run build
+
+# 4. 构建 Windows release
+cargo build --release --manifest-path src-tauri/Cargo.toml
 ```
 
-### 🪟 Windows 构建（在 macOS 上交叉编译）
+### 🪟 Windows 打包
 
-```bash
-# 1. 首次安装（仅需一次）
-brew install llvm
-cargo install cargo-xwin
-rustup target add x86_64-pc-windows-msvc
+```powershell
+# 生成 Windows NSIS 安装包
+bun run tauri build --bundles nsis --config tauri-no-updater-artifacts.json
+```
 
-# 2. 构建
-export PATH="/opt/homebrew/opt/llvm/bin:$PATH"
-bun run build
-cargo xwin build --release --target x86_64-pc-windows-msvc --manifest-path src-tauri/Cargo.toml
+产物位置：
 
-# 产物: src-tauri/target/x86_64-pc-windows-msvc/release/weixin-reader.exe (~7MB)
+```text
+src-tauri/target/release/weixin-reader.exe
+src-tauri/target/release/bundle/nsis/艾特阅读_0.9.0_x64-setup.exe
 ```
 
 ---
@@ -253,18 +257,16 @@ bun run build
 ### 🐛 调试构建
 
 ```bash
-bun run debug        # 快速调试（ARM）
-bun run debug:arm    # Apple Silicon
-bun run debug:intel  # Intel
+bun start            # 启动 Tauri 开发模式
+bun run build        # 构建前端资源
+cargo build --manifest-path src-tauri/Cargo.toml
 ```
 
 ### 📤 发布打包
 
-```bash
-bun release:all    # 构建所有架构
-bun release:arm    # Apple Silicon
-bun release:intel  # Intel
-bun release:clear  # 清理发布文件
+```powershell
+# 构建 Windows x64 安装包
+bun run tauri build --bundles nsis --config tauri-no-updater-artifacts.json
 ```
 
 ### ✅ 测试
